@@ -1,6 +1,7 @@
 # Release on a version tag (v1.2.3): checks the versions, builds the app images with the Home
-# Assistant builder actions (amd64 and aarch64 on native runners, multi-arch manifest on ghcr.io),
-# then creates the GitHub release with the standalone archive.
+# Assistant builder actions (amd64 and aarch64 on native runners, multi-arch manifest on ghcr.io,
+# signed with Cosign), tests the published images on both architectures, then creates the GitHub
+# release with the standalone archive.
 name: Release
 
 on:
@@ -10,9 +11,8 @@ on:
 env:
   ARCHITECTURES: '["amd64", "aarch64"]'
   IMAGE_NAME: ventilairsec2mqtt
-  # Signing writes the repository and workflow identity to the public Sigstore log: keep it off
-  # while the repository is private, turn it on when it goes public.
-  COSIGN: 'false'
+  # Keyless Cosign signatures (GitHub OIDC identity of this workflow, public Sigstore log).
+  COSIGN: 'true'
 
 permissions:
   contents: read
@@ -126,9 +126,52 @@ jobs:
           cosign: ${{ env.COSIGN }}
           skip-existing: ${{ needs.check.outputs.version }}
 
+  smoke:
+    name: Test the published ${{ matrix.arch }} image
+    needs: [check, manifest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: amd64, platform: amd64, os: ubuntu-24.04 }
+          - { arch: aarch64, platform: arm64, os: ubuntu-24.04-arm }
+    steps:
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Signature, version, labels, start-up
+        env:
+          IMAGE: ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}:${{ needs.check.outputs.version }}
+          VERSION: ${{ needs.check.outputs.version }}
+          ARCH: ${{ matrix.arch }}
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          set -euo pipefail
+          cosign verify "$IMAGE" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            --certificate-identity-regexp "^https://github\.com/${GITHUB_REPOSITORY}/\.github/workflows/release\.yml@refs/tags/v" \
+            > /dev/null
+          echo "signature OK"
+          docker pull --quiet "$IMAGE"
+          inspect() { docker image inspect --format "$1" "$IMAGE"; }
+          test "$(inspect '{{.Architecture}}')" = "$PLATFORM"
+          test "$(inspect '{{index .Config.Labels "io.hass.type"}}')" = app
+          test "$(inspect '{{index .Config.Labels "io.hass.version"}}')" = "$VERSION"
+          test "$(inspect '{{index .Config.Labels "io.hass.arch"}}')" = "$ARCH"
+          test "$(docker run --rm --entrypoint node "$IMAGE" /app/dist/main.js --version)" = "$VERSION"
+          # Started by s6-overlay as in Home Assistant, without /data/options.json: the program must
+          # run and refuse the missing options with a clear error.
+          status=0
+          timeout 120 docker run --rm "$IMAGE" > run.log 2>&1 || status=$?
+          cat run.log
+          test "$status" = 1
+          grep -q 'cannot read the options file /data/options.json' run.log
+          echo "image $IMAGE ($PLATFORM) OK"
+
   release:
     name: GitHub release
-    needs: [check, manifest]
+    needs: [check, smoke]
     runs-on: ubuntu-24.04
     permissions:
       contents: write # Create the release

@@ -1,0 +1,21 @@
+name: Feature request or new unit
+description: A missing feature, or a unit / option (Hydro'R, SolarR, bypass…) that behaves differently.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you would like
+    validations:
+      required: true
+  - type: input
+    id: unit
+    attributes:
+      label: Unit type, firmware version and options
+      placeholder: Purevent, firmware 3.7, with Hydro'R
+  - type: textarea
+    id: frames
+    attributes:
+      label: Frames or observations (optional)
+      description: Debug log lines that show the behaviour, with your IDs replaced by fake ones.
+      render: text

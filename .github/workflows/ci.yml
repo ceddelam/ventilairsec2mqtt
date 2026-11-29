@@ -2,13 +2,16 @@
 # One job on purpose: billed minutes are rounded up per job.
 name: CI
 
+# No path filter: this job is the required check of pull requests on main, so it must run on
+# every pull request (minutes are free on a public repository).
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md', 'docs/**', 'assets/**', '.github/dependabot.yml']
   pull_request:
-    paths-ignore: ['**.md', 'docs/**', 'assets/**', '.github/dependabot.yml']
   workflow_dispatch:
+  schedule:
+    # Weekly, to catch breakage from outside (base images, runners, registries).
+    - cron: '17 4 * * 1'
 
 permissions:
   contents: read
@@ -62,3 +65,8 @@ jobs:
 
       - name: Lint the shell scripts
         run: shellcheck packaging/standalone/install.sh test/packaging/standalone-install.sh
+
+      - name: Lint the Home Assistant app configuration (Supervisor rules)
+        uses: frenck/action-app-linter@479f4f053b96ed00a83ce2c7d8f858e22475aa98 # v2.21.3
+        with:
+          path: ./ventilairsec2mqtt

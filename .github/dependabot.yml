@@ -14,6 +14,10 @@ updates:
       # Type definitions follow the oldest supported Node.js (package.json engines), not the latest.
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
+      # typescript-eslint declares the TypeScript versions it supports (peer dependency): a new
+      # TypeScript major waits until it does.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
     open-pull-requests-limit: 5
 
   - package-ecosystem: github-actions

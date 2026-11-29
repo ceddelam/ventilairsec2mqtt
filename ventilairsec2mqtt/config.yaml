@@ -10,9 +10,6 @@ arch:
   - amd64
 image: ghcr.io/ceddelam/ventilairsec2mqtt
 init: false
-startup: application
-boot: auto
-backup: hot
 services:
   - mqtt:want
 # Serial devices of the host (EnOcean USB stick), including /dev/serial/by-id/... links.

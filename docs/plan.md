@@ -71,7 +71,9 @@ Standalone service:
 - [x] Dependabot: grouped weekly npm updates, monthly actions and base image updates.
 - [x] First green runs on GitHub, then a first release (`v0.1.0`): images for amd64 and
   aarch64 on ghcr.io (private for now), standalone archive attached to the release.
-- [ ] When the repository goes public: make the ghcr.io package public, turn Cosign on.
+- [x] Public repository: ghcr.io packages public, Cosign signing on, published images tested on
+  both architectures before each release, Home Assistant app linter in CI, weekly CI runs.
+- [ ] `main` protected by a ruleset: pull requests with the CI check, no force push or deletion.
 
 ## Phase 5 — Validation on a real installation
 
@@ -83,4 +85,4 @@ Standalone service:
 ## Phase 6 — Release
 
 - [ ] v1.0.0, "add repository" badge, announcement on the Home Assistant forum.
-- [ ] Issue templates, `SECURITY.md`.
+- [x] Issue templates, pull request template, `SECURITY.md`, `CONTRIBUTING.md`.

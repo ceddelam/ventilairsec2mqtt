@@ -1,0 +1,49 @@
+name: Bug report
+description: Something does not work as described in the documentation.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before posting logs, replace your EnOcean IDs, Base ID and machine ID with fake ones.
+        Security problems: please use Security → Report a vulnerability instead.
+  - type: input
+    id: version
+    attributes:
+      label: ventilairsec2mqtt version
+      placeholder: '0.1.1'
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Delivery mode
+      options:
+        - Home Assistant app, stick on the Home Assistant host
+        - Home Assistant app, stick shared with ser2net
+        - Standalone service
+    validations:
+      required: true
+  - type: input
+    id: unit
+    attributes:
+      label: Unit type and firmware version
+      description: From the device card in Home Assistant (model, firmware).
+      placeholder: Purevent, firmware 3.7
+  - type: input
+    id: stick
+    attributes:
+      label: EnOcean stick
+      placeholder: USB 300 with an 868 MHz antenna
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: With `log_level` set to `debug`, around the problem.
+      render: text

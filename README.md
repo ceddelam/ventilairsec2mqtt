@@ -2,7 +2,8 @@
 
 Home Assistant app bridging Ventilairsec ventilation units (PureVent) to MQTT over EnOcean.
 
-> **Work in progress.** Not released yet. See the [plan](docs/plan.md).
+> **Early version (0.x).** In daily use on one installation so far; feedback is welcome in the
+> [issues](https://github.com/ceddelam/ventilairsec2mqtt/issues). See the [plan](docs/plan.md).
 
 - Reads the state of the unit and of its "Assistant" wall sensor (MSC D1-079 radio profile)
   through an EnOcean USB stick (TCM310), plugged in locally or shared over the network (ser2net).
@@ -43,6 +44,11 @@ npm run test:standalone    # release archive and installer in Debian 13 (Docker)
 npm run app:local          # .local-app/ventilairsec2mqtt/, to copy into Home Assistant's local_apps
 npm run pack               # release/ventilairsec2mqtt-<version>.tar.gz
 ```
+
+## Contributing
+
+Pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Security issues:
+[SECURITY.md](SECURITY.md).
 
 ## Documentation
 

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation of the Home Assistant app
+    url: https://github.com/ceddelam/ventilairsec2mqtt/blob/main/ventilairsec2mqtt/DOCS.md
+    about: Installation, options, finding the IDs, pairing, troubleshooting.
+  - name: Standalone service (Raspberry Pi)
+    url: https://github.com/ceddelam/ventilairsec2mqtt/blob/main/docs/install-standalone.md
+    about: Install, update, roll back.

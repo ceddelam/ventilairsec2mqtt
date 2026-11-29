@@ -5,8 +5,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follo
 
 ## [Unreleased]
 
+### Added
+
+- Release images are signed with Cosign and tested on amd64 and arm64 after publication (signature,
+  labels, version, start-up) before the GitHub release is created.
+- CI: Home Assistant app linter (Supervisor rules for `config.yaml`), weekly runs.
+- `SECURITY.md`, `CONTRIBUTING.md`, issue and pull request templates.
+
 ### Changed
 
+- App configuration: keys set to their default value removed (`startup`, `boot`, `backup`), as
+  the Supervisor's rules require; no change in behaviour.
 - Docs: Raspberry Pi OS ignores the unit's memory limits (cgroup memory controller disabled);
   observations from the first real installation added to the protocol spec.
 

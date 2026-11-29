@@ -359,3 +359,24 @@ scripts/pack.mjs                                 release/ventilairsec2mqtt-<vers
   install, permissions, idempotence, update, rollback, URL and checksum, uninstall and purge, the
   program on Node 20 as the service user (journal log format, SIGTERM), `systemd-analyze verify`.
 
+### Continuous integration and releases
+
+- **CI** (every push and pull request, and weekly): typecheck, lint, unit tests on Node 24 and
+  Node 20, Mosquitto integration test, hadolint, shellcheck, and the Home Assistant app linter
+  (`config.yaml` checked against the Supervisor's rules). It is the required check of pull
+  requests on `main`.
+- **Packaging** (when packaging inputs change, and weekly): `test:app`, `test:standalone`, `pack`.
+- **Release** (tag `v<version>`): version check, images built on native amd64 and arm64 runners
+  with the Home Assistant builder actions, multi-arch manifest on ghcr.io, keyless Cosign
+  signatures; then each published image is pulled and tested on its architecture (signature,
+  architecture, `io.hass.*` labels, `--version`, start-up under s6-overlay) before the GitHub
+  release is created with the standalone archive.
+
+Verify an image signature:
+
+```sh
+cosign verify ghcr.io/ceddelam/ventilairsec2mqtt:<version> \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  --certificate-identity-regexp '^https://github\.com/ceddelam/ventilairsec2mqtt/\.github/workflows/release\.yml@refs/tags/v'
+```
+
