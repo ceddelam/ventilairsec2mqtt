@@ -11,7 +11,7 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { connect, type Socket } from 'node:net';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
@@ -25,8 +25,15 @@ import { loadVmiStatus, type TelegramLine } from '../helpers/fixtures.ts';
 
 const ROOT = new URL('../../', import.meta.url).pathname;
 const MOSQUITTO = 'eclipse-mosquitto:2.1.2-alpine';
-const NODE = 'node:24-alpine';
-const BASE = 'ghcr.io/home-assistant/base:3.24-2026.11.0';
+// The build and base images come from the Dockerfile, so an image update (Dependabot) is tested
+// with the image it brings.
+const FROM_IMAGES = [
+  ...(
+    await readFile(new URL('../../ventilairsec2mqtt/Dockerfile', import.meta.url), 'utf8')
+  ).matchAll(/^FROM\s+(\S+)/gm),
+].map((match) => match[1] ?? '');
+const NODE = FROM_IMAGES[0] ?? '';
+const BASE = FROM_IMAGES.at(-1) ?? '';
 const IMAGE = 'ventilairsec2mqtt:e2e';
 const LOCAL_IMAGE = 'ventilairsec2mqtt:e2e-local';
 const TZ = 'Pacific/Kiritimati';
