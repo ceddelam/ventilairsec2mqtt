@@ -23,7 +23,7 @@ RUN npm run build \
     && rm -rf node_modules/@serialport/bindings-cpp/src node_modules/@serialport/bindings-cpp/build
 
 # --- App image ---------------------------------------------------------------------------------
-FROM ghcr.io/home-assistant/base:3.24-2026.11.0
+FROM ghcr.io/home-assistant/base:3.24-2026.11.1
 
 RUN apk add --no-cache nodejs
 
