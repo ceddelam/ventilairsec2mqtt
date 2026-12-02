@@ -12,6 +12,7 @@ import { Bridge, type MqttPublisher } from './bridge.ts';
 import type { Options } from './config.ts';
 import { topics, type AppInfo } from './discovery.ts';
 import { errorMessage } from './log.ts';
+import { MqttWatchdog, type MqttWatchdogOptions } from './mqtt-watchdog.ts';
 import { StateStore } from './state-store.ts';
 import { ScanBridge, SCAN_ID } from './scan.ts';
 import { resolveBroker, type BrokerSettings, type ResolveBrokerOptions } from './supervisor.ts';
@@ -41,6 +42,10 @@ export interface StartAppOptions {
   readonly link?: Partial<Omit<StickConnectionOptions, 'primary' | 'fallback' | 'forceBaseId'>>;
   /** MQTT reconnection period (ms). Default 5 s. */
   readonly mqttReconnectPeriodMs?: number;
+  /** MQTT keepalive (s): a silent broker is noticed after 1.5 times this. Default 60 s. */
+  readonly mqttKeepaliveS?: number;
+  /** Thresholds of the MQTT watchdog, for tests. */
+  readonly mqttWatchdog?: Pick<MqttWatchdogOptions, 'forceAfterMs' | 'reportEveryMs'>;
   readonly app?: AppInfo;
 }
 
@@ -90,6 +95,7 @@ export async function startApp(start: StartAppOptions): Promise<RunningApp> {
     clientId: `ventilairsec2mqtt_${vmiId ?? SCAN_ID}_${randomBytes(3).toString('hex')}`,
     reconnectPeriod: start.mqttReconnectPeriodMs ?? 5000,
     connectTimeout: 30_000,
+    keepalive: start.mqttKeepaliveS ?? 60,
     will: { topic: t.bridgeAvailability, payload: Buffer.from('offline'), retain: true, qos: 1 },
     ...(broker.username === undefined ? {} : { username: broker.username }),
     ...(broker.password === undefined ? {} : { password: broker.password }),
@@ -128,12 +134,14 @@ export async function startApp(start: StartAppOptions): Promise<RunningApp> {
   client.on('message', (topic, payload) => {
     bridge.handleMessage(topic, payload.toString('utf8'));
   });
-  client.on('error', (error) => {
-    logger.error(`MQTT: ${errorMessage(error)}`);
+  // Logs errors and outages, and forces a new connection if the broker stays unreachable.
+  const watchdog = new MqttWatchdog({
+    client,
+    logger,
+    ...(start.timers === undefined ? {} : { timers: start.timers }),
+    ...start.mqttWatchdog,
   });
-  client.on('offline', () => {
-    logger.warn('MQTT broker unreachable, reconnecting');
-  });
+  watchdog.start();
 
   link.start();
 
@@ -145,6 +153,7 @@ export async function startApp(start: StartAppOptions): Promise<RunningApp> {
     broker,
     stop: () => {
       stopping ??= (async () => {
+        watchdog.stop();
         await bridge.stop();
         await link.stop();
         await client.endAsync().catch((error: unknown) => {

@@ -210,6 +210,13 @@ injected, so every behaviour is tested with manual timers and doubles.
 
 ### Behaviour choices
 
+- **MQTT outages** (`bridge/mqtt-watchdog.ts`): mqtt.js reconnects every 5 s by itself
+  (keepalive 60 s: a silent broker is noticed after about 90 s). While the broker is unreachable,
+  the watchdog logs each kind of error once (repeats at debug level), reports the outage every
+  5 min with the last error, and after 3 min forces a new attempt: it drops the attempt in progress
+  (the client then runs its own reconnection loop again), or calls `reconnect()` when none is
+  open. It never calls `end()`, which waits for the close of an already closed connection and then
+  blocks reconnection.
 - **Sender ID**: `sender_id` option, else the Base ID read at each connection; a warning when the
   option lies outside Base ID + 0…127. Unit status is decoded only from frames addressed to it
   (`classifyTelegram` with `receiverIds`); frames from the unit to anyone else only refresh the
@@ -264,7 +271,11 @@ manual timers (`test/helpers/fake-timers.ts`); radio telegrams are asserted byte
 `npm run test:integration` (`test/integration/*.e2e.ts`) starts a Mosquitto container
 (`eclipse-mosquitto`, random local port, removed afterwards), runs `startApp` against the
 emulated TCP stick, feeds corpus telegrams and checks the retained discovery and states, then the
-radio telegram produced by an MQTT order. It is skipped when Docker or the image is missing.
+radio telegram produced by an MQTT order. `test/integration/network-drop.e2e.ts` puts a relay
+that black-holes traffic (`test/helpers/blackhole-proxy.ts`) between the bridge and the broker:
+open connections freeze, new ones are refused or never answered, then the network comes back; the
+bridge must reconnect within seconds and the watchdog must force a new attempt when attempts
+hang. They are skipped when Docker or the image is missing (an error with `REQUIRE_DOCKER=1`).
 
 Bridge and CLI additions of phase 3 (scan mode, log formats) are tested the same way
 (`test/bridge/scan.test.ts`, `log.test.ts`, `config.test.ts`). `test/packaging.test.ts` checks the

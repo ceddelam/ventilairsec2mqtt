@@ -5,8 +5,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follo
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-02
+
+### Fixed
+
+- MQTT: after a network drop the bridge could stay disconnected from the broker much longer than
+  the drop (about an hour once, on a Raspberry Pi over Wi-Fi). A watchdog now forces a new
+  connection attempt when the broker stays unreachable for 3 minutes, and outages are logged
+  clearly: each kind of error once, a summary every 5 minutes, and the outage duration on
+  reconnection.
+
 ### Added
 
+- Integration test of silent network drops between the bridge and the broker.
 - Release images are signed with Cosign and tested on amd64 and arm64 after publication (signature,
   labels, version, start-up) before the GitHub release is created.
 - CI: Home Assistant app linter (Supervisor rules for `config.yaml`), weekly runs.
@@ -14,6 +25,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follo
 
 ### Changed
 
+- App image built on the Home Assistant base image `3.24-2026.11.1`.
 - App configuration: keys set to their default value removed (`startup`, `boot`, `backup`), as
   the Supervisor's rules require; no change in behaviour.
 - Docs: Raspberry Pi OS ignores the unit's memory limits (cgroup memory controller disabled);

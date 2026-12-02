@@ -78,7 +78,7 @@ Fields of commands `1` and `3` [T][P][C]:
 
 | Offset | Size | Field | Value |
 |---|---|---|---|
-| 16 | 8 | Battery | `0`–`6`. **Disagreement**: [T] (n − 1) × 20 % for 1–6; [P] n × 100 / 6 %. Both give 100 % for 6. Raw values 6 and 4 observed [C]; which formula is right is still open. |
+| 16 | 8 | Battery | `0`–`6`. **Disagreement**: [T] (n − 1) × 20 % for 1–6; [P] n × 100 / 6 %. Both give 100 % for 6. Raw values 6, 4 and 3 observed [C], decreasing over the weeks; which formula is right is still open. |
 | 24 | 16 | Temperature | raw / 100 − 40 °C (raw 0–16,500 → −40 to 125 °C) |
 | 40 | 8 | Relative humidity | % |
 

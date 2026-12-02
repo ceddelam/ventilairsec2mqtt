@@ -1,7 +1,7 @@
 # Home Assistant app configuration. Options and schema match src/bridge/config.ts
 # (docs/mqtt-interface.md § 8); test/packaging.test.ts checks they stay in sync.
 name: ventilairsec2mqtt
-version: '0.1.0'
+version: '0.1.1'
 slug: ventilairsec2mqtt
 description: Ventilairsec ventilation units (EnOcean radio) to MQTT and Home Assistant
 url: https://github.com/ceddelam/ventilairsec2mqtt

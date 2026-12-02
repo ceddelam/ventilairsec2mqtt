@@ -1,6 +1,6 @@
 {
   "name": "ventilairsec2mqtt",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Bridge between Ventilairsec ventilation units (EnOcean MSC D1-079) and MQTT",
   "license": "MIT",
