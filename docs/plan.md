@@ -29,7 +29,7 @@ ventilation units to MQTT over EnOcean, published on GitHub with images on ghcr.
 - [x] Chained messages, Assistant and unit decoding (`CMD 0`–`8`), order encoding, clock, Base ID,
   UTE response.
 - [x] Tests on the corpus, expected values worked out from the spec (156 tests).
-- [ ] Real hardware check of the serial transport (only tested against a mock port).
+- [x] Real hardware check of the serial transport: USB 300 stick on a Raspberry Pi Zero W.
 
 ## Phase 2 — MQTT bridge
 
@@ -79,7 +79,8 @@ Standalone service:
 
 - [x] Standalone service on a real installation: entities, orders (mode changes confirmed by
   the unit), automations and dashboard switched to the new entities.
-- [ ] Standalone service: 1 to 2 weeks without discrepancy.
+- [x] Standalone service: 10 days in daily use (version 0.1.0). One issue found and fixed in 0.1.1:
+  slow MQTT reconnection after a network drop (watchdog, network drop integration test).
 - [ ] Home Assistant app on a real installation (as a local app while the image is private).
 
 ## Phase 6 — Release
