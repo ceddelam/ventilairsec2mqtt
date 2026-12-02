@@ -5,7 +5,7 @@
  * 1. Lints the shell scripts with shellcheck (local binary, else the koalaman/shellcheck-alpine
  *    image).
  * 2. Builds the release archive (`npm run pack`; `--no-pack` reuses release/), plus two copies
- *    with versions 0.1.1-test and 0.1.2-test for the update tests.
+ *    with versions <version>-test1 and <version>-test2 for the update tests.
  * 3. Runs test/packaging/standalone-install.sh in a debian:trixie-slim container with Debian's
  *    nodejs: install, layout, permissions, update, rollback, uninstall, the program on Node 20.
  */
@@ -61,7 +61,9 @@ mkdirSync(archives, { recursive: true });
 try {
   const release = `${name}-${version}`;
   cpSync(join(root, 'release', `${release}.tar.gz`), join(archives, `${release}.tar.gz`));
-  for (const testVersion of ['0.1.1-test', '0.1.2-test']) {
+  // Two copies of the release under other versions, for the update and rollback tests.
+  const testVersions = [`${version}-test1`, `${version}-test2`];
+  for (const testVersion of testVersions) {
     const extract = join(work, `extract-${testVersion}`);
     mkdirSync(extract);
     exec('tar', ['-xzf', join(archives, `${release}.tar.gz`), '-C', extract]);
@@ -84,6 +86,12 @@ try {
   exec('docker', [
     'run',
     '--rm',
+    '-e',
+    `V1=${version}`,
+    '-e',
+    `V2=${testVersions[0] ?? ''}`,
+    '-e',
+    `V3=${testVersions[1] ?? ''}`,
     '-v',
     `${archives}:/archives:ro`,
     '-v',

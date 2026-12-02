@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Test of packaging/standalone/install.sh in a debian:trixie-slim container (systemd not running),
 # run by `npm run test:standalone` (scripts/test-standalone.mjs) with /archives holding
-# ventilairsec2mqtt-0.1.0.tar.gz (the release) and two copies with versions 0.1.1-test and
-# 0.1.2-test. Checks install, layout, permissions, idempotence, update, rollback, cleanup of old
+# ventilairsec2mqtt-$V1.tar.gz (the release) and two copies with versions $V2 and $V3 (passed in
+# the environment). Checks install, layout, permissions, idempotence, update, rollback, cleanup of old
 # versions, install from an extracted archive and from a URL, the program on Debian's Node, the
 # unit file (systemd-analyze), uninstall and purge.
 set -euo pipefail
 
-readonly V1=0.1.0 V2=0.1.1-test V3=0.1.2-test
+readonly V1=${V1:?} V2=${V2:?} V3=${V3:?}
 readonly PREFIX=/opt/ventilairsec2mqtt
 readonly OPTIONS=/etc/ventilairsec2mqtt/options.json
 readonly UNIT=/etc/systemd/system/ventilairsec2mqtt.service
@@ -47,8 +47,8 @@ step "Install ${V1} from the archive"
 installer --archive "/archives/ventilairsec2mqtt-${V1}.tar.gz"
 expect_eq "$(readlink ${PREFIX}/current)" "${V1}" 'current'
 [[ ! -e ${PREFIX}/previous ]] || fail 'no previous version expected'
-expect_eq "$(stat_of ${PREFIX}/${V1})" '755 root:root' "${PREFIX}/${V1}"
-expect_eq "$(stat_of ${PREFIX}/${V1}/dist/main.js)" '644 root:root' 'main.js'
+expect_eq "$(stat_of "${PREFIX}/${V1}")" '755 root:root' "${PREFIX}/${V1}"
+expect_eq "$(stat_of "${PREFIX}/${V1}/dist/main.js")" '644 root:root' 'main.js'
 expect_eq "$(stat_of /etc/ventilairsec2mqtt)" '750 root:ventilairsec2mqtt' '/etc/ventilairsec2mqtt'
 expect_eq "$(stat_of ${OPTIONS})" '640 root:ventilairsec2mqtt' "${OPTIONS}"
 expect_eq "$(stat_of ${UNIT})" '644 root:root' "${UNIT}"

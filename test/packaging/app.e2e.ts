@@ -33,6 +33,13 @@ const FROM_IMAGES = [
   ).matchAll(/^FROM\s+(\S+)/gm),
 ].map((match) => match[1] ?? '');
 const NODE = FROM_IMAGES[0] ?? '';
+// The version the image must report (package.json, the same as the app's config.yaml).
+const VERSION = (
+  JSON.parse(await readFile(new URL('../../package.json', import.meta.url), 'utf8')) as {
+    version: string;
+  }
+).version;
+const escaped = VERSION.replaceAll('.', '\\.');
 const BASE = FROM_IMAGES.at(-1) ?? '';
 const IMAGE = 'ventilairsec2mqtt:e2e';
 const LOCAL_IMAGE = 'ventilairsec2mqtt:e2e-local';
@@ -325,7 +332,7 @@ describe('Home Assistant app image', { skip: !available, timeout: 15 * 60_000 },
     assert.match(check, /linux-x64\/@serialport\+bindings-cpp\.musl\.node/);
     assert.match(check, /linux-arm64\/@serialport\+bindings-cpp\.armv8\.musl\.node/);
     assert.doesNotMatch(check, /glibc|darwin|win32/);
-    assert.match(check, /\n0\.1\.0\n/);
+    assert.match(check, new RegExp(`\\n${escaped}\\n`));
     assert.match(check, /binding: Error: No such file or directory, cannot open/);
   });
 
@@ -447,6 +454,6 @@ describe('Home Assistant app image', { skip: !available, timeout: 15 * 60_000 },
       '/app/dist/main.js',
       '--version',
     ]);
-    assert.match(version, /^0\.1\.0$/m);
+    assert.match(version, new RegExp(`^${escaped}$`, 'm'));
   });
 });
