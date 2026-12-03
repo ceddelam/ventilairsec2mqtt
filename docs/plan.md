@@ -46,7 +46,10 @@ Home Assistant app:
   CHANGELOG, icon and logo.
 - [x] Local image build and end-to-end test (broker, emulated stick, orders, clean stop).
 - [x] Scan mode to find the IDs when `vmi_id` is empty.
-- [ ] Install as a local app on a real Home Assistant (Supervisor schema, serial device mapping).
+- [x] Installed from this repository on a real Home Assistant (Supervisor, version 0.1.1): store,
+  options validated by the Supervisor, start under s6, stick over the network, MQTT discovery and
+  states, an order turned into the right radio telegram; 40 MB of RAM, security rating 7.
+- [ ] Stick plugged into the Home Assistant host (serial device mapping with `uart`).
 - [ ] AppArmor profile (draft in `packaging/apparmor.txt`): validate in complain mode, then move it
   into the app folder (security rating 7 → 8).
 
@@ -81,7 +84,8 @@ Standalone service:
   the unit), automations and dashboard switched to the new entities.
 - [x] Standalone service: 10 days in daily use (version 0.1.0). One issue found and fixed in 0.1.1:
   slow MQTT reconnection after a network drop (watchdog, network drop integration test).
-- [ ] Home Assistant app on a real installation (as a local app while the image is private).
+- [x] Home Assistant app on a real installation, against a test broker and an emulated stick (the
+  production unit stays on the standalone service).
 
 ## Phase 6 — Release
 
