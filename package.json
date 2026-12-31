@@ -43,7 +43,7 @@
     "icons": "node scripts/render-icons.mjs"
   },
   "dependencies": {
-    "mqtt": "^5.18.0",
+    "mqtt": "^5.18.1",
     "serialport": "^13.0.0"
   },
   "devDependencies": {
